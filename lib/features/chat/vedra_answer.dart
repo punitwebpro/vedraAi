@@ -9,6 +9,8 @@ part 'vedra_visuals.dart';
 part 'vedra_media.dart';
 part 'vedra_state.dart';
 part 'vedra_compose.dart';
+part 'vedra_info.dart';
+part 'vedra_chart.dart';
 
 const _cursor = '\u258C';
 const _ink = Color(0xFF16162B);
@@ -46,3 +48,4 @@ class VedraAnswer extends StatefulWidget {
   @override
   State<VedraAnswer> createState() => _VedraAnswerState();
 }
+
