@@ -1,0 +1,25 @@
+name: Make key
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create keystore once
+        run: |
+          if [ -f android/vedra-debug.keystore ]; then
+            echo "Key already exists"
+            exit 0
+          fi
+          keytool -genkeypair -v \
+            -keystore android/vedra-debug.keystore \
+            -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=Vedra Debug,O=Vedra,C=IN"
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add android/vedra-debug.keystore
+          git commit -m "Add fixed debug keystore"
+          git push
