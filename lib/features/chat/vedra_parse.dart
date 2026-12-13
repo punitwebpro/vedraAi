@@ -44,4 +44,64 @@ _Parsed? _parse(String text, bool done) {
     final key = m.group(1)!.toUpperCase();
     final val = m.group(2)!.trim();
     p.last = key.toLowerCase();
-    switch
+    switch (key) {
+      case 'TITLE':
+        p.title = val;
+      case 'SUMMARY':
+        p.summary = val;
+      case 'EXAMPLE':
+        p.example = val;
+      case 'NOTE':
+        p.note = val;
+      case 'CHART':
+        p.chart = val;
+      case 'IMAGE':
+        p.image = val;
+      case 'VIDEO':
+        p.video = val;
+      case 'GEN':
+        p.gen = val;
+      case 'STEP':
+        p.steps.add(_pair(val));
+      case 'DIAGRAM':
+        for (final s in val.split('->')) {
+          if (s.trim().isNotEmpty) p.diagram.add(_pair(s));
+        }
+    }
+  }
+  if (p.title.isEmpty && p.steps.isEmpty && p.diagram.isEmpty) return null;
+  return p;
+}
+
+void _tail(List<String> l) {
+  if (l.isNotEmpty) l[l.length - 1] += _cursor;
+}
+
+void _tailPair(List<List<String>> l) {
+  if (l.isEmpty) return;
+  final s = l.last;
+  if (s[1].isNotEmpty) {
+    s[1] += _cursor;
+  } else {
+    s[0] += _cursor;
+  }
+}
+
+void _putCursor(_Parsed p) {
+  switch (p.last) {
+    case 'title':
+      p.title += _cursor;
+    case 'summary':
+      p.summary += _cursor;
+    case 'example':
+      p.example += _cursor;
+    case 'note':
+      p.note += _cursor;
+    case 'extra':
+      _tail(p.extra);
+    case 'step':
+      _tailPair(p.steps);
+    case 'diagram':
+      _tailPair(p.diagram);
+  }
+}
