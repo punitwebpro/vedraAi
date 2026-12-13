@@ -3,6 +3,8 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,12 +13,27 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.1'
-      - run: flutter clean
-      - run: cat lib/main.dart
-      - run: cat lib/main.dart | head -20
+      - name: Fixed signing key
+        run: |
+          if [ ! -f android/vedra-debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore android/vedra-debug.keystore \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 \
+              -validity 10000 -dname "CN=Vedra Debug,O=Vedra,C=IN"
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add android/vedra-debug.keystore
+            git commit -m "Add fixed debug keystore"
+            git push
+          fi
+          mkdir -p ~/.android
+          cp android/vedra-debug.keystore ~/.android/debug.keystore
       - run: flutter pub get
-      - run: flutter build apk --debug
-      - uses: actions/upload-artifact@v4
+      - run: flutter build apk --debug --build-number=$((3000 + ${{ github.run_number }}))
+      - run: cp build/app/outputs/flutter-apk/app-debug.apk vedra.apk
+      - uses: softprops/action-gh-release@v2
         with:
-          name: vedra-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          tag_name: latest
+          name: Vedra latest
+          files: vedra.apk
