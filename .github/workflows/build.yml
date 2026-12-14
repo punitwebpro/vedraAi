@@ -10,25 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.47.1'
-      - name: Fixed signing key
+      - name: Check key
         run: |
           if [ ! -f android/vedra-debug.keystore ]; then
-            keytool -genkeypair -v \
-              -keystore android/vedra-debug.keystore \
-              -storepass android -keypass android \
-              -alias androiddebugkey -keyalg RSA -keysize 2048 \
-              -validity 10000 -dname "CN=Vedra Debug,O=Vedra,C=IN"
-            git config user.name "github-actions"
-            git config user.email "actions@github.com"
-            git add android/vedra-debug.keystore
-            git commit -m "Add fixed debug keystore"
-            git push
+            echo "KEY MISSING in repo"
+            exit 1
           fi
           mkdir -p ~/.android
           cp android/vedra-debug.keystore ~/.android/debug.keystore
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
       - run: flutter pub get
       - run: flutter build apk --debug --build-number=$((3000 + ${{ github.run_number }}))
       - run: cp build/app/outputs/flutter-apk/app-debug.apk vedra.apk
