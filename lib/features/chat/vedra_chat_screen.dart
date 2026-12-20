@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'sparkle_loader.dart';
 import 'vedra_answer.dart';
+import '../design/design_screen.dart';
 import '../../core/services/ai_service.dart';
 
 class VAttachment {
